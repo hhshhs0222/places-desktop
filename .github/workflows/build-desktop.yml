@@ -15,7 +15,7 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
-          - os: macos-latest
+          - os: macos-15-intel
             name: macos
     runs-on: ${{ matrix.os }}
     steps:
@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           pip install aqtinstall
-          python -m aqt install-qt windows desktop 6.7.3 win64_mingw_64 --outputdir C:/Qt
+          python -m aqt install-qt windows desktop 6.6.3 win64_msvc2019_64 --outputdir C:/Qt
 
       - name: Install Qt (macOS)
         if: matrix.name == 'macos'
@@ -48,10 +48,11 @@ jobs:
 
       - name: Configure & Build (Windows)
         if: matrix.name == 'windows'
-        shell: pwsh
+        shell: cmd
         run: |
-          $env:PATH = "C:/mingw64/bin;C:/Qt/6.7.3/mingw_64/bin;" + $env:PATH
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/Qt/6.7.3/mingw_64 -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSPATH=%%i"
+          call "%VSPATH%\VC\Auxiliary\Build\vcvarsall.bat" x64
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/Qt/6.6.3/msvc2019_64
           cmake --build build
 
       - name: Package (Linux)
@@ -66,8 +67,7 @@ jobs:
         if: matrix.name == 'windows'
         shell: pwsh
         run: |
-          $env:PATH = "C:/mingw64/bin;C:/Qt/6.7.3/mingw_64/bin;" + $env:PATH
-          C:/Qt/6.7.3/mingw_64/bin/windeployqt.exe --compiler-runtime build/places-launcher.exe
+          C:/Qt/6.6.3/msvc2019_64/bin/windeployqt.exe build/places-launcher.exe
           Compress-Archive -Path build/* -DestinationPath places-windows.zip
 
       - name: Package (macOS)
