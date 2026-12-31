@@ -15,7 +15,7 @@ jobs:
             name: linux
           - os: windows-latest
             name: windows
-          - os: macos-latest
+          - os: macos-15-large
             name: macos
     runs-on: ${{ matrix.os }}
     steps:
@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           pip install aqtinstall
-          python -m aqt install-qt windows desktop 6.6.3 win64_msvc2019_64 --outputdir C:/Qt
+          python -m aqt install-qt windows desktop 6.6.3 win64_mingw_64 --outputdir C:/Qt
 
       - name: Install Qt (macOS)
         if: matrix.name == 'macos'
